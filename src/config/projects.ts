@@ -6,6 +6,12 @@ export type Platform =
   | "cli"
   | "wearos";
 
+// One column of an architecture diagram, read left to right.
+export type DiagramStage = {
+  stage: string;
+  nodes: string[];
+};
+
 export type Project = {
   id: number;
   title: string;
@@ -15,6 +21,9 @@ export type Project = {
   description: string;
   features: string[];
   badge: string[];
+  cover?: string; // optional image under /public; replaces the diagram when set
+  diagram?: DiagramStage[];
+  focus?: string; // diagram node to highlight
   hidden?: boolean; // when true, omitted from the portfolio UI (data kept for later)
 };
 
@@ -26,15 +35,21 @@ const projects: Project[] = [
     href: "https://algorai.faithdevs.com",
     createdAt: "Jul 2026 -- Present",
     description:
-      "Offline-first Android and iOS app that teaches data structures, algorithms and AI/ML through 504 topics, each with its own interactive lab, plus timed interview quizzes, coding problems and spaced-repetition flashcards. Shipped on Google Play and the App Store.",
+      "Offline-first Android and iOS app that teaches data structures, algorithms and AI/ML through 504 topics with interactive labs (full set on Android, iOS lab port in progress), plus timed interview quizzes, coding problems and spaced-repetition flashcards. Shipped on Google Play and the App Store.",
     features: [
       "30+ deterministic simulation engines — graph search, DP, sorting, neural nets, attention, RL — behind one frame-based playback system",
       "54 timed interview quizzes, 102 coding problems and 57 pattern guides",
       "SM-2 spaced repetition over 2,414 flashcards with a weak-spot drill",
-      "Kotlin-to-JSON content pipeline that ships all 504 topics to both the Android app and its SwiftUI port from one source",
+      "Kotlin-to-JSON export that feeds the SwiftUI port the same 504 topics the Android app is built from",
       "Freemium: lifetime IAP, monthly subscription, rewarded-ad unlocks and capped interstitials",
     ],
     badge: ["Kotlin", "Compose", "Swift", "SwiftUI", "StoreKit 2", "AdMob"],
+    focus: "Sim engines",
+    diagram: [
+      { stage: "Android", nodes: ["Compose app", "Sim engines"] },
+      { stage: "Export", nodes: ["JSON content"] },
+      { stage: "iOS", nodes: ["SwiftUI app", "Swift labs"] },
+    ],
   },
   {
     id: 6,
@@ -52,6 +67,16 @@ const projects: Project[] = [
       "Built-in migration from Postman, Insomnia, Bruno, OpenAPI, HAR and curl",
     ],
     badge: ["Tauri 2", "SolidJS", "TypeScript", "SQLite"],
+    focus: "Rust core",
+    diagram: [
+      { stage: "UI", nodes: ["SolidJS"] },
+      { stage: "Core", nodes: ["Rust core", "JS sandbox"] },
+      {
+        stage: "Protocols",
+        nodes: ["REST · gRPC", "WS · MQTT", "GraphQL · MCP"],
+      },
+      { stage: "Data", nodes: ["SQLite", "P2P CRDT"] },
+    ],
   },
   {
     id: 9,
@@ -69,6 +94,13 @@ const projects: Project[] = [
       "Barcode scanning and thermal receipt printing at the sales counter",
     ],
     badge: ["Tauri 2", "React", "TypeScript", "SQLite"],
+    focus: "sqlx txns",
+    diagram: [
+      { stage: "Counter", nodes: ["React UI", "Barcode"] },
+      { stage: "Logic", nodes: ["TS services"] },
+      { stage: "Rust", nodes: ["sqlx txns"] },
+      { stage: "Data", nodes: ["SQLite", "AES → Drive"] },
+    ],
   },
   {
     id: 10,
@@ -86,6 +118,13 @@ const projects: Project[] = [
       "CI/CD via GitHub Actions, GHCR and Docker with staging and production",
     ],
     badge: ["Next.js", "TypeScript", "Go", "PostgreSQL", "Redis", "Docker"],
+    focus: "Redis engine",
+    diagram: [
+      { stage: "Client", nodes: ["Next.js"] },
+      { stage: "API", nodes: ["Go service"] },
+      { stage: "Hot path", nodes: ["Redis engine"] },
+      { stage: "Store", nodes: ["Postgres sync"] },
+    ],
   },
   {
     id: 11,
@@ -103,6 +142,13 @@ const projects: Project[] = [
       "70% smaller initial bundle via route-level code splitting",
     ],
     badge: ["Django", "DRF", "React", "PostgreSQL", "Redis", "Docker"],
+    focus: "Django DRF",
+    diagram: [
+      { stage: "Client", nodes: ["React SPA"] },
+      { stage: "Edge", nodes: ["Nginx"] },
+      { stage: "API", nodes: ["Django DRF", "RBAC scope"] },
+      { stage: "Data", nodes: ["PostgreSQL", "Redis"] },
+    ],
   },
   {
     id: 5,
@@ -126,6 +172,16 @@ const projects: Project[] = [
       "Vue",
       "Turborepo",
       "Playwright",
+    ],
+    focus: "Core",
+    diagram: [
+      { stage: "Bindings", nodes: ["React", "Vue"] },
+      { stage: "Engine", nodes: ["Core", "ProseMirror"] },
+      {
+        stage: "Extensions",
+        nodes: ["41 extensions", "AI suggest", "Track changes"],
+      },
+      { stage: "I/O", nodes: ["HTML · JSON", "DOCX · MD"] },
     ],
   },
   {
@@ -151,6 +207,13 @@ const projects: Project[] = [
       "StoreKit 2",
       "Play Billing",
     ],
+    focus: "Simulators",
+    diagram: [
+      { stage: "Content", nodes: ["JSON source"] },
+      { stage: "Apps", nodes: ["Compose", "SwiftUI"] },
+      { stage: "Engine", nodes: ["Drawing kit", "Simulators"] },
+      { stage: "Billing", nodes: ["Play Billing", "StoreKit 2"] },
+    ],
   },
   {
     id: 7,
@@ -168,6 +231,13 @@ const projects: Project[] = [
       "Strict security model: sandboxed webview, CSP, argv-only spawn, no stored credentials",
     ],
     badge: ["Tauri 2", "React", "TypeScript", "Tokio", "SQLite"],
+    focus: "AgentAdapter",
+    diagram: [
+      { stage: "UI", nodes: ["React"] },
+      { stage: "Bridge", nodes: ["Tauri IPC"] },
+      { stage: "Rust", nodes: ["Tokio manager", "AgentAdapter"] },
+      { stage: "Out", nodes: ["Agent CLIs", "SQLite FTS"] },
+    ],
   },
   {
     id: 4,
@@ -185,6 +255,12 @@ const projects: Project[] = [
       "Play-compliant flavor split, Play Billing IAP and AdMob rewarded ads",
     ],
     badge: ["Kotlin", "Compose", "Media3", "Hilt", "Room"],
+    focus: "Media3",
+    diagram: [
+      { stage: "Sources", nodes: ["Local · Room", "Radio", "Podcasts"] },
+      { stage: "Engine", nodes: ["Media3", "EQ · fades"] },
+      { stage: "Surfaces", nodes: ["Compose UI", "Android Auto", "Widget"] },
+    ],
   },
   {
     id: 3,
@@ -202,6 +278,12 @@ const projects: Project[] = [
       "GitHub Actions CI/CD with PM2 zero-downtime reload and automatic rollback",
     ],
     badge: ["Kotlin", "Compose", "Room", "Koa.js", "MongoDB", "GitHub Actions"],
+    focus: "Prayer calc",
+    diagram: [
+      { stage: "Device", nodes: ["Compose", "Prayer calc", "Offline DB"] },
+      { stage: "API", nodes: ["Koa · JWT"] },
+      { stage: "Data", nodes: ["MongoDB geo"] },
+    ],
   },
   {
     id: 8,
@@ -219,6 +301,13 @@ const projects: Project[] = [
       "Native silent printing on Windows, macOS and Linux",
     ],
     badge: ["Tauri 2", "React", "TypeScript", "SQLite"],
+    focus: "sqlx txns",
+    diagram: [
+      { stage: "Screens", nodes: ["Orders", "Workshop", "Invoices"] },
+      { stage: "Logic", nodes: ["TS services"] },
+      { stage: "Rust", nodes: ["sqlx txns"] },
+      { stage: "Data", nodes: ["SQLite", "AES → Drive"] },
+    ],
   },
   {
     id: 13,
@@ -236,6 +325,13 @@ const projects: Project[] = [
       "Flask + React dashboard with template editor, live logs and scheduler",
     ],
     badge: ["Python", "Playwright", "SQLite", "React", "AI API"],
+    focus: "Claude LLM",
+    diagram: [
+      { stage: "Control", nodes: ["YAML template", "Dashboard"] },
+      { stage: "Fetch", nodes: ["HTTP", "Headless"] },
+      { stage: "Extract", nodes: ["Selectors", "Claude LLM"] },
+      { stage: "Store", nodes: ["SQLite dedupe"] },
+    ],
   },
   {
     id: 14,
@@ -253,6 +349,13 @@ const projects: Project[] = [
       "MCP server (6 tools) and Claude Code plugin; ships via pip, uvx and Docker",
     ],
     badge: ["Python", "RAG", "ChromaDB", "MCP", "OCR", "Docker"],
+    focus: "ChromaDB",
+    diagram: [
+      { stage: "Ingest", nodes: ["PDF · text", "Tesseract OCR"] },
+      { stage: "Index", nodes: ["bge-m3", "ChromaDB"] },
+      { stage: "Generate", nodes: ["OpenRouter", "MCP assistant"] },
+      { stage: "Output", nodes: ["Cited post"] },
+    ],
   },
   {
     id: 15,
@@ -261,15 +364,22 @@ const projects: Project[] = [
     href: "#", // in development
     createdAt: "2025 -- Present",
     description:
-      "Study-abroad platform built as a modular monolith — 30+ modules covering the full student journey, web-first with native mobile to follow, designed to peel hot modules into services as it scales.",
+      "Study-abroad platform covering university, professor and scholarship search, IELTS mock tests with AI grading, applications, documents, visa guides and mentor sessions — a Go modular monolith with a Next.js web app.",
     features: [
-      "Modular monolith with strict, microservice-ready boundaries",
-      "30+ CRUD modules sharing types across backend and web",
-      "Realtime messaging with typing and read receipts via Socket.IO",
-      "SSR public SEO pages plus a CSR application shell",
-      "Event-driven cross-module communication, no cross-module DB reads",
+      "Modular monolith in Go: 23 domain packages with type-safe sqlc queries, connected through service hooks",
+      "Code-first API — OpenAPI 3.1 generated from Go handlers drives the typed web client",
+      "IELTS mock tests with auto-scoring and AI writing and speaking grading on a credit ledger",
+      "Postgres-backed job queue (SKIP LOCKED) for grading and scraping, with no extra broker",
+      "Official-source scrapers feed an admin review queue before anything is published",
     ],
-    badge: ["NestJS", "Next.js", "React", "PostgreSQL", "Prisma", "TypeScript"],
+    badge: ["Go", "PostgreSQL", "Next.js", "React", "TypeScript", "Docker"],
+    focus: "Domain packages",
+    diagram: [
+      { stage: "Web", nodes: ["Next.js SSR", "App shell"] },
+      { stage: "API", nodes: ["Go · huma"] },
+      { stage: "Core", nodes: ["Domain packages", "AI grading"] },
+      { stage: "Data", nodes: ["PostgreSQL", "Job queue"] },
+    ],
   },
 
   {
@@ -288,6 +398,13 @@ const projects: Project[] = [
       "Turborepo monorepo with CI on every push",
     ],
     badge: ["TypeScript", "Lexical", "React", "Vue", "Turborepo"],
+    focus: "Commands",
+    diagram: [
+      { stage: "Bindings", nodes: ["React", "Vue"] },
+      { stage: "Layer", nodes: ["Commands"] },
+      { stage: "Engine", nodes: ["Lexical", "Custom nodes"] },
+      { stage: "Document", nodes: ["Versioned JSON", "HTML"] },
+    ],
   },
   {
     id: 16,
@@ -305,6 +422,13 @@ const projects: Project[] = [
       "Offline-first, MVVM + Clean Architecture with Hilt and Room",
     ],
     badge: ["Kotlin", "Compose", "Hilt", "Room"],
+    focus: "Use cases",
+    diagram: [
+      { stage: "UI", nodes: ["Compose"] },
+      { stage: "State", nodes: ["ViewModel"] },
+      { stage: "Domain", nodes: ["Use cases"] },
+      { stage: "Data", nodes: ["Room", "Offline PDFs"] },
+    ],
   },
   {
     id: 17,
@@ -322,6 +446,13 @@ const projects: Project[] = [
       "Real exports: PNG, JPG, WebP, SVG, PDF, PPTX at exact store dimensions, fully offline",
     ],
     badge: ["Tauri 2", "React", "TypeScript", "Konva", "Zustand"],
+    focus: "Konva canvas",
+    diagram: [
+      { stage: "Input", nodes: ["Screenshots"] },
+      { stage: "Canvas", nodes: ["Konva canvas", "Mockups"] },
+      { stage: "Generate", nodes: ["Magic resize", "Campaigns"] },
+      { stage: "Export", nodes: ["PNG · SVG", "PDF · PPTX"] },
+    ],
   },
   {
     id: 18,
@@ -338,6 +469,13 @@ const projects: Project[] = [
       "Streamlined academic workflow",
     ],
     badge: ["PHP", "Simtire", "HTML", "CSS", "JavaScript"],
+    focus: "PHP app",
+    diagram: [
+      { stage: "Users", nodes: ["Students", "Teachers"] },
+      { stage: "App", nodes: ["PHP app"] },
+      { stage: "Flows", nodes: ["Registration", "Grading"] },
+      { stage: "Output", nodes: ["Transcripts"] },
+    ],
   },
   {
     id: 19,
@@ -354,6 +492,13 @@ const projects: Project[] = [
       "Hands-on learning of Android app design, database, and REST API integration",
     ],
     badge: ["Android", "Java", "PHP", "MySQL"],
+    focus: "PHP REST",
+    diagram: [
+      { stage: "Client", nodes: ["Android · Java"] },
+      { stage: "API", nodes: ["PHP REST"] },
+      { stage: "Flows", nodes: ["Auth · roles", "Approval"] },
+      { stage: "Data", nodes: ["MySQL"] },
+    ],
   },
 ];
 

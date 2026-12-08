@@ -6,6 +6,7 @@ import { hasLink, PLATFORM_LABELS, visibleProjects } from "@/lib/profile";
 import { cn } from "@/lib/utils";
 
 import Em from "./em";
+import ProjectCover from "./project-cover";
 
 const INITIAL_COUNT = 4;
 const FEATURE_COUNT = 3;
@@ -41,6 +42,7 @@ export default function Projects() {
                 !showAll && index >= INITIAL_COUNT && "hidden",
               )}
             >
+              <ProjectCover project={project} />
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <span
                   aria-hidden="true"
